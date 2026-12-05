@@ -48,11 +48,6 @@ export async function login(email: string, password: string): Promise<QaUser> {
   ).user;
 }
 
-/** The server's shared demo account, for trying the app without an account */
-export async function demoLogin(): Promise<QaUser> {
-  return (await request<{ user: QaUser }>('/api/auth/demo-login', { method: 'POST' })).user;
-}
-
 export async function logout() {
   await request('/api/auth/logout', { method: 'POST' });
 }

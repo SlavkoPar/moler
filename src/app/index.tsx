@@ -16,7 +16,6 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
-  demoLogin,
   getCurrentUser,
   getQuestionAnswers,
   login,
@@ -165,11 +164,6 @@ function LoginForm({
       <Pressable onPress={handleLogin} disabled={busy} style={({ pressed }) => pressed && styles.pressed}>
         <ThemedView type="backgroundSelected" style={styles.button}>
           <ThemedText type="smallBold">{busy ? 'Logging in…' : 'Log in'}</ThemedText>
-        </ThemedView>
-      </Pressable>
-      <Pressable onPress={() => run(demoLogin)} disabled={busy} style={({ pressed }) => pressed && styles.pressed}>
-        <ThemedView type="backgroundElement" style={styles.button}>
-          <ThemedText type="smallBold">Try the demo account</ThemedText>
         </ThemedView>
       </Pressable>
       {error && (
