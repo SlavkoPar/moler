@@ -20,7 +20,7 @@ export default function AppTabs() {
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton>Calls</TabButton>
+            <TabButton>Questions</TabButton>
           </TabTrigger>
           <TabTrigger name="exports" href="/exports" asChild>
             <TabButton>Exports</TabButton>
