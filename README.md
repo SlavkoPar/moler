@@ -1,7 +1,7 @@
 
 # moler
 
-moler is an [Expo](https://expo.dev) app for Android (and the web). It looks up answers to questions from a shared knowledge base. Each user has an account in a workspace. The app also keeps the call-log exports and imports from earlier versions.
+moler is an [Expo](https://expo.dev) app for Android (and the web). It looks up answers to questions from a shared knowledge base. Each user has an account in a workspace.
 
 ## Screenshots
 
@@ -24,7 +24,7 @@ A call with its voice message and transcript:
 
 ## User manual
 
-The app has four tabs: **Questions**, **Exports**, **Imports** and **Settings**.
+The app has two tabs: **Questions** and **Settings**. It follows the language of the phone (English, Srpski or Español); you can also choose the language in Settings.
 
 ### 1. Questions
 
@@ -44,27 +44,12 @@ If your session expires, the app returns to the login form.
 
 > The Questions tab works in the Android app. In a web browser the server refuses the requests (CORS), because it only accepts its own website.
 
-### 2. Exports
-
-Exports saves calls as XML files named `moler-calls-<user>-<date and time>.xml`. Share them by e-mail or save them to Google Drive. A copy is also kept in **Download/moler**. Tap an earlier export to open and share it again.
-
-### 3. Imports
-
-Imports reads calls from other people's export files, for example when a manager collects the calls of a team.
-
-1. Optionally choose **From** and **To** days. Leave them empty for all calls.
-2. Choose where the files are:
-   - **Choose folder and import**: pick a folder on the phone, for example **Download/moler**.
-   - **Google Drive folder**: share the Drive folder with the e-mail shown in the app (**Viewer** is enough), paste the folder link and tap **Import from Google Drive**.
-3. Every file whose name starts with `moler-calls` is read. Calls that are already imported are skipped.
-
-### 4. Settings
+### 2. Settings
 
 The app works online only, so the phone needs an internet connection. Settings shows your account and your workspace (as owner or member). The owner of a workspace adds members by e-mail on the [website](https://claude-flask-react-1.onrender.com).
 
-### 5. Data and privacy
+### 3. Data and privacy
 
-- Calls, exports and imports are stored in a local database on the phone. Uninstalling the app or **Clear data** deletes them.
 - Knowledge-base logins and answers stay on the knowledge-base server. The app keeps only the login cookie.
 - Privacy policy: <https://moler.expo.app/privacy>
 
@@ -80,5 +65,5 @@ npx tsc --noEmit      # typecheck
 - Routes are in `src/app/` ([Expo Router](https://docs.expo.dev/router/introduction)).
 - Native Android build for a phone over USB: `npx expo run:android --variant release`.
 - Google Play builds: `npx eas-cli@latest build -p android --profile production`. Listing texts and forms are in [store/google-play.md](store/google-play.md).
-- Web and API routes (speech-to-text, Drive import, privacy page) are deployed with `npx expo export -p web`, then `npx eas-cli@latest deploy --prod`.
+- The web version and the privacy page are deployed with `npx expo export -p web`, then `npx eas-cli@latest deploy --prod`.
 - Secrets such as `EXPO_PUBLIC_MOLERS_API_KEY` are kept in `.env.local` and in EAS environment variables, never in git.

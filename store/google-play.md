@@ -36,11 +36,10 @@ Privacy policy URL: **https://moler.expo.app/privacy**
 > • Pretraga dok kucate: predlozi pitanja se pojavljuju posle prvih slova
 > • Odgovor sa kratkim naslovom, punim tekstom i linkom ka izvoru
 > • Radni prostor: svaki korisnik ima nalog i pripada radnom prostoru svog tima
+> • Tri jezika: engleski, srpski i španski, prema jeziku telefona
 > • Registracija iz aplikacije: napravite novi radni prostor ili se pridružite onom u koji vas je vlasnik dodao
 >
 > Pitanja, odgovore i članove radnog prostora vlasnik uređuje na veb sajtu baze znanja.
->
-> Aplikacija i dalje otvara i uvozi XML fajlove poziva iz ranijih verzija (kartice Exports i Imports).
 >
 > Privatnost: bez reklama i analitike. Aplikacija ne koristi mikrofon, evidenciju poziva ni lokaciju.
 
@@ -57,11 +56,10 @@ Privacy policy URL: **https://moler.expo.app/privacy**
 > • Search as you type: matching questions appear after the first letters
 > • Answers with a short title, the full text and a link to the source
 > • Workspaces: every user has an account and belongs to their team's workspace
+> • Three languages: English, Serbian and Spanish, following the phone's language
 > • Sign up in the app: create a new workspace, or join the one its owner added you to
 >
 > The workspace owner manages questions, answers and members on the knowledge-base website.
->
-> The app still opens and imports XML call files from earlier versions (Exports and Imports tabs).
 >
 > Privacy: no ads or analytics. The app does not use the microphone, call log or location.
 

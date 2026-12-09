@@ -8,6 +8,7 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import { DatabaseErrorBoundary } from '@/components/database-error-boundary';
 import { DATABASE_NAME, migrateDbIfNeeded } from '@/db/calls';
+import { LanguageProvider } from '@/lib/i18n';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -22,8 +23,10 @@ export default function TabLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <DatabaseErrorBoundary>
         <SQLiteProvider databaseName={DATABASE_NAME} onInit={onInit}>
-          <AnimatedSplashOverlay />
-          <AppTabs />
+          <LanguageProvider>
+            <AnimatedSplashOverlay />
+            <AppTabs />
+          </LanguageProvider>
         </SQLiteProvider>
       </DatabaseErrorBoundary>
     </ThemeProvider>

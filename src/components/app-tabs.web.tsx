@@ -12,24 +12,20 @@ import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useI18n } from '@/lib/i18n';
 
 export default function AppTabs() {
+  const { t } = useI18n();
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton>Questions</TabButton>
-          </TabTrigger>
-          <TabTrigger name="exports" href="/exports" asChild>
-            <TabButton>Exports</TabButton>
-          </TabTrigger>
-          <TabTrigger name="imports" href="/imports" asChild>
-            <TabButton>Imports</TabButton>
+            <TabButton>{t('Questions')}</TabButton>
           </TabTrigger>
           <TabTrigger name="settings" href="/settings" asChild>
-            <TabButton>Settings</TabButton>
+            <TabButton>{t('Settings')}</TabButton>
           </TabTrigger>
         </CustomTabList>
       </TabList>

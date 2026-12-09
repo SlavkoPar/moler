@@ -1,3 +1,5 @@
+import { getCurrentLang, tr } from '@/lib/i18n';
+
 /**
  * Client for the questions-and-answers server (claude-flask-react-api). It logs in with a session
  * cookie: on Android, fetch keeps it in the system cookie store, so the login survives app restarts.
@@ -14,7 +16,7 @@ export type QaAnswer = { id: number; short_desc: string; description?: string | 
 /** The server rejected the request because nobody is logged in (or the session expired) */
 export class NotLoggedInError extends Error {
   constructor() {
-    super('Please log in again');
+    super(tr('Please log in again'));
     this.name = 'NotLoggedInError';
   }
 }
@@ -22,16 +24,29 @@ export class NotLoggedInError extends Error {
 /** The account exists, but its e-mail address has not been confirmed yet */
 export class VerificationRequiredError extends Error {
   constructor(message?: string) {
-    super(message ?? 'Confirm your e-mail address first');
+    super(message ? tr(message) : tr('Confirm your e-mail address first'));
     this.name = 'VerificationRequiredError';
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${QA_API_URL}${path}`, {
-    ...init,
+/**
+ * Every request tells the server the language of the app ("en", "sr" or "es"), so it can answer in it:
+ * as the `lang` query parameter of a GET, and as the "lang" field of the JSON body of a POST.
+ */
+async function request<T>(
+  path: string,
+  options: { method?: 'GET' | 'POST'; query?: Record<string, string>; json?: Record<string, unknown> } = {}
+): Promise<T> {
+  const lang = getCurrentLang();
+  const isPost = options.method === 'POST';
+  const params = new URLSearchParams(isPost ? options.query : { ...options.query, lang });
+  const queryString = params.toString();
+  const response = await fetch(`${QA_API_URL}${path}${queryString ? `?${queryString}` : ''}`, {
+    method: options.method ?? 'GET',
     credentials: 'include',
-    headers: init.body ? { 'Content-Type': 'application/json', ...init.headers } : init.headers,
+    ...(isPost
+      ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...options.json, lang }) }
+      : {}),
   });
   const body = (await response.json().catch(() => ({}))) as T & {
     error?: string;
@@ -41,7 +56,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!response.ok && body.verification_required) throw new VerificationRequiredError(body.error);
   if (response.status === 401 && path !== '/api/auth/register') throw new NotLoggedInError();
   if (!response.ok) {
-    const message = body.error ?? `The server returned HTTP ${response.status}`;
+    // The server answers in English; its known messages are translated like on its website
+    const message = body.error ? tr(body.error) : tr('The server returned HTTP {status}', { status: response.status });
     throw new Error(body.detail ? `${message}: ${body.detail}` : message);
   }
   return body;
@@ -61,7 +77,7 @@ export async function login(email: string, password: string): Promise<QaUser> {
   return (
     await request<{ user: QaUser }>('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      json: { email, password },
     })
   ).user;
 }
@@ -79,26 +95,25 @@ export async function register(
 ): Promise<QaUser | null> {
   const result = await request<{ user?: QaUser; verification_required?: boolean }>('/api/auth/register', {
     method: 'POST',
-    body: JSON.stringify({
+    json: {
       name,
       email,
       password,
-      lang: 'en',
       ...(workspaceName ? { workspace_name: workspaceName, members: [] } : {}),
-    }),
+    },
   });
   return result.verification_required ? null : (result.user ?? null);
 }
 
 export async function resendVerification(email: string) {
-  await request('/api/auth/resend-verification', { method: 'POST', body: JSON.stringify({ email, lang: 'en' }) });
+  await request('/api/auth/resend-verification', { method: 'POST', json: { email } });
 }
 
 /** Creates a workspace owned by the logged-in user, who must not be in one yet */
 export async function createWorkspace(name: string): Promise<QaWorkspace> {
   const { workspace } = await request<{ workspace: QaWorkspace }>('/api/workspace', {
     method: 'POST',
-    body: JSON.stringify({ lang: 'en', name, members: [] }),
+    json: { name, members: [] },
   });
   return { id: workspace.id, name: workspace.name, role: workspace.role };
 }
@@ -108,8 +123,7 @@ export async function logout() {
 }
 
 export async function searchQuestions(query: string): Promise<QuestionSuggestion[]> {
-  const params = new URLSearchParams({ q: query });
-  return request<QuestionSuggestion[]>(`/api/questions/search?${params.toString()}`);
+  return request<QuestionSuggestion[]>('/api/questions/search', { query: { q: query } });
 }
 
 export async function getQuestionAnswers(questionId: number): Promise<QaAnswer[]> {

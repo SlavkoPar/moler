@@ -43,10 +43,6 @@ const html = `<!doctype html>
 <h2>Pitanja i odgovori</h2>
 <p>Tekst koji kucate u polje za pitanje šalje se serveru baze znanja da bi pronašao odgovarajuća pitanja i odgovore. Pitanja i odgovori se čuvaju na tom serveru, ne na telefonu.</p>
 
-<h2>Izvoz i uvoz XML fajlova</h2>
-<p>Kartice Exports i Imports rade sa XML fajlovima poziva iz ranijih verzija aplikacije. Izvezeni fajl se čuva u folderu Download/moler na telefonu i ide samo tamo gde ga vi pošaljete. Uvezeni pozivi se čuvaju u lokalnoj bazi na telefonu.</p>
-<p>Za uvoz iz Google Drive foldera, folder delite (samo za čitanje) sa servisnim nalogom aplikacije. Naš server (moler.expo.app) tada preuzima fajlove „moler-calls…“ iz tog foldera i prosleđuje ih vašem telefonu; server ih ne čuva.</p>
-
 <h2>Šta aplikacija ne radi</h2>
 <p>Aplikacija ne koristi mikrofon, evidenciju poziva, lokaciju ni kontakte. Ne koristi analitiku ni reklame i ne prodaje niti deli podatke sa trećim stranama.</p>
 
@@ -75,10 +71,6 @@ const html = `<!doctype html>
 
 <h2>Questions and answers</h2>
 <p>The text you type in the question field is sent to the knowledge-base server to find matching questions and answers. Questions and answers are stored on that server, not on the phone.</p>
-
-<h2>XML export and import</h2>
-<p>The Exports and Imports tabs work with XML call files from earlier versions of the app. An exported file is kept in the Download/moler folder on your phone and goes only where you send it. Imported calls are stored in the local database on your phone.</p>
-<p>To import from a Google Drive folder, you share the folder (view only) with the app's service account. Our server (moler.expo.app) then downloads the "moler-calls…" files from that folder and passes them to your phone; the server does not store them.</p>
 
 <h2>What the app does not do</h2>
 <p>The app does not use the microphone, call log, location or contacts. It uses no analytics or ads, and does not sell or share data with third parties.</p>

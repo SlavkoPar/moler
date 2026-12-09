@@ -11,7 +11,9 @@ export type SettingKey =
   /** Where calls are stored: "offline" (this phone) or "online" (Web API), see src/lib/storage-mode.ts */
   | 'storageMode'
   /** Workspace registered at the moler website, used in online mode */
-  | 'workspace';
+  | 'workspace'
+  /** Language of the app: "auto" (the phone's language), "en", "sr" or "es", see src/lib/i18n.tsx */
+  | 'language';
 
 export async function getSetting(db: SQLiteDatabase, key: SettingKey): Promise<string> {
   const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', key);

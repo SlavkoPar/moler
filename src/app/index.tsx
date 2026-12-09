@@ -11,10 +11,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LanguagePicker } from '@/components/language-picker';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useI18n } from '@/lib/i18n';
 import {
   createWorkspace,
   getCurrentUser,
@@ -56,6 +58,7 @@ function errorText(error: unknown) {
 
 export default function QuestionsScreen() {
   // undefined while checking whether a session already exists
+  const { t } = useI18n();
   const [user, setUser] = useState<QaUser | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
@@ -84,7 +87,7 @@ export default function QuestionsScreen() {
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <ThemedText type="subtitle">Questions</ThemedText>
+            <ThemedText type="subtitle">{t('Questions')}</ThemedText>
             {user === undefined ? (
               <ActivityIndicator style={styles.loading} />
             ) : user === null ? (
@@ -100,11 +103,11 @@ export default function QuestionsScreen() {
               <>
                 <ThemedView style={styles.userRow}>
                   <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
-                    Logged in as {user.name || user.email}
+                    {t('Logged in as {name}', { name: user.name || user.email })}
                     {user.workspace ? ` · ${user.workspace.name}` : ''}
                   </ThemedText>
                   <Pressable onPress={handleLogout} style={({ pressed }) => pressed && styles.pressed}>
-                    <ThemedText type="link">Log out</ThemedText>
+                    <ThemedText type="link">{t('Log out')}</ThemedText>
                   </Pressable>
                 </ThemedView>
                 {user.workspace ? (
@@ -142,6 +145,7 @@ function LoginForm({
   onError: (message: string | null) => void;
 }) {
   const theme = useTheme();
+  const { t } = useI18n();
   const [mode, setMode] = useState<AuthMode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -164,7 +168,7 @@ function LoginForm({
       await action();
     } catch (caught) {
       if (caught instanceof VerificationRequiredError) setCanResend(true);
-      onError(caught instanceof NotLoggedInError ? 'Wrong e-mail or password' : errorText(caught));
+      onError(caught instanceof NotLoggedInError ? t('Wrong e-mail or password') : errorText(caught));
     } finally {
       setBusy(false);
     }
@@ -177,11 +181,11 @@ function LoginForm({
     setCanResend(false);
   };
 
-  const confirmationSent = () => setNotice(`We sent a confirmation link to ${email.trim()}. Open it, then log in here.`);
+  const confirmationSent = () => setNotice(t('We sent a confirmation link to {email}. Open it, then log in here.', { email: email.trim() }));
 
   const handleSubmit = () => {
     if (!email.trim() || !password) {
-      onError('Enter your e-mail and password');
+      onError(t('Enter your e-mail and password'));
       return;
     }
     if (!signingUp) {
@@ -189,16 +193,16 @@ function LoginForm({
       return;
     }
     if (!name.trim()) {
-      onError('Enter your name');
+      onError(t('Enter your name'));
       return;
     }
     if (password.length < MIN_PASSWORD_LENGTH) {
-      onError(`The password must have at least ${MIN_PASSWORD_LENGTH} characters`);
+      onError(t('The password must have at least {n} characters', { n: MIN_PASSWORD_LENGTH }));
       return;
     }
     const creating = workspaceChoice === 'create';
     if (creating && !workspaceName.trim()) {
-      onError('Enter a name for your workspace');
+      onError(t('Enter a name for your workspace'));
       return;
     }
     run(async () => {
@@ -221,20 +225,21 @@ function LoginForm({
 
   return (
     <ThemedView style={styles.form}>
+      <LanguagePicker />
       {signingUp && (
         <>
-          <ThemedText type="smallBold">Name</ThemedText>
+          <ThemedText type="smallBold">{t('Name')}</ThemedText>
           <TextInput
             style={inputStyle}
             value={name}
             onChangeText={setName}
-            placeholder="Your name"
+            placeholder={t('Your name')}
             placeholderTextColor={theme.textSecondary}
             autoComplete="name"
           />
         </>
       )}
-      <ThemedText type="smallBold">E-mail</ThemedText>
+      <ThemedText type="smallBold">{t('E-mail')}</ThemedText>
       <TextInput
         style={inputStyle}
         value={email}
@@ -246,12 +251,12 @@ function LoginForm({
         keyboardType="email-address"
         autoComplete="email"
       />
-      <ThemedText type="smallBold">Password</ThemedText>
+      <ThemedText type="smallBold">{t('Password')}</ThemedText>
       <TextInput
         style={inputStyle}
         value={password}
         onChangeText={setPassword}
-        placeholder={signingUp ? `At least ${MIN_PASSWORD_LENGTH} characters` : 'Password'}
+        placeholder={signingUp ? t('At least {n} characters', { n: MIN_PASSWORD_LENGTH }) : t('Password')}
         placeholderTextColor={theme.textSecondary}
         secureTextEntry
         autoComplete={signingUp ? 'new-password' : 'password'}
@@ -260,10 +265,10 @@ function LoginForm({
       {signingUp && (
         <>
           <ThemedText type="smallBold" style={styles.answerLabel}>
-            Workspace
+            {t('Workspace')}
           </ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
-            Every account belongs to a workspace.
+            {t('Every account belongs to a workspace.')}
           </ThemedText>
           {WORKSPACE_CHOICES.map((option) => {
             const selected = workspaceChoice === option.choice;
@@ -276,10 +281,10 @@ function LoginForm({
                 style={({ pressed }) => pressed && styles.pressed}>
                 <ThemedView type={selected ? 'backgroundSelected' : 'backgroundElement'} style={styles.choice}>
                   <ThemedText type="smallBold">
-                    {selected ? '◉' : '○'} {option.title}
+                    {selected ? '◉' : '○'} {t(option.title)}
                   </ThemedText>
                   <ThemedText type="small" themeColor={selected ? 'text' : 'textSecondary'}>
-                    {option.description}
+                    {t(option.description)}
                   </ThemedText>
                 </ThemedView>
               </Pressable>
@@ -290,7 +295,7 @@ function LoginForm({
               style={inputStyle}
               value={workspaceName}
               onChangeText={setWorkspaceName}
-              placeholder="Workspace name"
+              placeholder={t('Workspace name')}
               placeholderTextColor={theme.textSecondary}
               autoCorrect={false}
             />
@@ -300,7 +305,7 @@ function LoginForm({
       <Pressable onPress={handleSubmit} disabled={busy} style={({ pressed }) => pressed && styles.pressed}>
         <ThemedView type="backgroundSelected" style={styles.button}>
           <ThemedText type="smallBold">
-            {signingUp ? (busy ? 'Creating account…' : 'Create account') : busy ? 'Logging in…' : 'Log in'}
+            {t(signingUp ? (busy ? 'Creating account…' : 'Create account') : busy ? 'Logging in…' : 'Log in')}
           </ThemedText>
         </ThemedView>
       </Pressable>
@@ -312,13 +317,13 @@ function LoginForm({
       )}
       {canResend && (
         <Pressable onPress={handleResend} disabled={busy} style={({ pressed }) => pressed && styles.pressed}>
-          <ThemedText type="link">Send the confirmation link again</ThemedText>
+          <ThemedText type="link">{t('Send the confirmation link again')}</ThemedText>
         </Pressable>
       )}
       <Pressable
         onPress={() => switchMode(signingUp ? 'login' : 'signup')}
         style={({ pressed }) => [styles.switchMode, pressed && styles.pressed]}>
-        <ThemedText type="link">{signingUp ? 'I already have an account' : 'First time here? Sign up'}</ThemedText>
+        <ThemedText type="link">{t(signingUp ? 'I already have an account' : 'First time here? Sign up')}</ThemedText>
       </Pressable>
     </ThemedView>
   );
@@ -327,13 +332,14 @@ function LoginForm({
 /** Shown to a logged-in user who is in no workspace: they have to create one before using the app */
 function WorkspaceForm({ onCreated }: { onCreated: (workspace: QaWorkspace) => void }) {
   const theme = useTheme();
+  const { t } = useI18n();
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleCreate = async () => {
     if (!name.trim()) {
-      setError('Enter a name for your workspace');
+      setError(t('Enter a name for your workspace'));
       return;
     }
     setBusy(true);
@@ -350,22 +356,23 @@ function WorkspaceForm({ onCreated }: { onCreated: (workspace: QaWorkspace) => v
   return (
     <ThemedView style={styles.form}>
       <ThemedText>
-        You are not in a workspace yet. Create one here, or ask the owner of a workspace to add your e-mail as a member
-        and then log in again.
+        {t(
+          'You are not in a workspace yet. Create one here, or ask the owner of a workspace to add your e-mail as a member and then log in again.'
+        )}
       </ThemedText>
-      <ThemedText type="smallBold">Workspace name</ThemedText>
+      <ThemedText type="smallBold">{t('Workspace name')}</ThemedText>
       <TextInput
         style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
         value={name}
         onChangeText={setName}
-        placeholder="Workspace name"
+        placeholder={t('Workspace name')}
         placeholderTextColor={theme.textSecondary}
         autoCorrect={false}
         onSubmitEditing={handleCreate}
       />
       <Pressable onPress={handleCreate} disabled={busy} style={({ pressed }) => pressed && styles.pressed}>
         <ThemedView type="backgroundSelected" style={styles.button}>
-          <ThemedText type="smallBold">{busy ? 'Creating…' : 'Create a workspace'}</ThemedText>
+          <ThemedText type="smallBold">{t(busy ? 'Creating…' : 'Create a workspace')}</ThemedText>
         </ThemedView>
       </Pressable>
       {error && (
@@ -379,6 +386,7 @@ function WorkspaceForm({ onCreated }: { onCreated: (workspace: QaWorkspace) => v
 
 function QuestionForm({ onError }: { onError: (error: unknown) => void }) {
   const theme = useTheme();
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<QuestionSuggestion[]>([]);
   const [searching, setSearching] = useState(false);
@@ -449,12 +457,12 @@ function QuestionForm({ onError }: { onError: (error: unknown) => void }) {
 
   return (
     <ThemedView style={styles.form}>
-      <ThemedText type="smallBold">Question</ThemedText>
+      <ThemedText type="smallBold">{t('Question')}</ThemedText>
       <TextInput
         style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
         value={query}
         onChangeText={handleQueryChange}
-        placeholder="Start typing a question"
+        placeholder={t('Start typing a question')}
         placeholderTextColor={theme.textSecondary}
         autoCorrect={false}
       />
@@ -473,18 +481,18 @@ function QuestionForm({ onError }: { onError: (error: unknown) => void }) {
       )}
       {showNoMatches && (
         <ThemedText type="small" themeColor="textSecondary">
-          No matching questions.
+          {t('No matching questions.')}
         </ThemedText>
       )}
 
       <ThemedText type="smallBold" style={styles.answerLabel}>
-        Answer
+        {t('Answer')}
       </ThemedText>
       <ThemedView type="backgroundElement" style={styles.answerBox}>
         {loadingAnswers ? (
           <ActivityIndicator />
         ) : !selected ? (
-          <ThemedText themeColor="textSecondary">Choose a question to see its answer.</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('Choose a question to see its answer.')}</ThemedText>
         ) : answers && answers.length > 0 ? (
           answers.map((answer) => (
             <ThemedView key={answer.id} type="backgroundElement" style={styles.answer}>
@@ -498,7 +506,7 @@ function QuestionForm({ onError }: { onError: (error: unknown) => void }) {
             </ThemedView>
           ))
         ) : (
-          <ThemedText themeColor="textSecondary">This question has no answer yet.</ThemedText>
+          <ThemedText themeColor="textSecondary">{t('This question has no answer yet.')}</ThemedText>
         )}
       </ThemedView>
     </ThemedView>

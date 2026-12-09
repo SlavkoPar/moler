@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 
+import { tr } from '@/lib/i18n';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -35,16 +36,16 @@ export class DatabaseErrorBoundary extends Component<Props, State> {
     return (
       <ThemedView style={styles.container}>
         <ThemedText type="subtitle">
-          {lockedByOtherTab ? 'Open in another tab' : 'Database error'}
+          {tr(lockedByOtherTab ? 'Open in another tab' : 'Database error')}
         </ThemedText>
         <ThemedText themeColor="textSecondary" style={styles.message}>
           {lockedByOtherTab
-            ? 'This app is already open in another browser tab. Close the other tab, then reload.'
+            ? tr('This app is already open in another browser tab. Close the other tab, then reload.')
             : error.message}
         </ThemedText>
         <Pressable onPress={this.handleRetry} style={({ pressed }) => pressed && styles.pressed}>
           <ThemedView type="backgroundSelected" style={styles.button}>
-            <ThemedText type="smallBold">{Platform.OS === 'web' ? 'Reload' : 'Try again'}</ThemedText>
+            <ThemedText type="smallBold">{tr(Platform.OS === 'web' ? 'Reload' : 'Try again')}</ThemedText>
           </ThemedView>
         </Pressable>
       </ThemedView>

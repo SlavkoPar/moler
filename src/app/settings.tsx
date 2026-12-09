@@ -3,18 +3,23 @@ import { useCallback, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LanguagePicker } from '@/components/language-picker';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useI18n } from '@/lib/i18n';
 import { getCurrentUser, type QaUser } from '@/lib/qa-api';
 
 /** Website of the knowledge base, where a workspace owner manages its members */
 const KNOWLEDGE_WEB_URL = 'https://claude-flask-react-1.onrender.com';
 /** Google Play requires a way to ask for account deletion from inside the app */
 const DELETE_ACCOUNT_URL = 'https://moler.expo.app/privacy#delete-account';
+/** The same section in the Serbian half of the privacy page */
+const DELETE_ACCOUNT_URL_SR = 'https://moler.expo.app/privacy#brisanje-naloga';
 
 export default function SettingsScreen() {
   // undefined while loading; null when nobody is logged in (or the server can't be reached)
+  const { t, lang } = useI18n();
   const [user, setUser] = useState<QaUser | null | undefined>(undefined);
 
   // Reloaded whenever the tab is opened, so it follows a login or logout on the Questions tab
@@ -32,27 +37,36 @@ export default function SettingsScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <ThemedText type="subtitle">Settings</ThemedText>
+          <ThemedText type="subtitle">{t('Settings')}</ThemedText>
+
+          <ThemedText type="smallBold" style={styles.sectionTitle}>
+            {t('Language')}
+          </ThemedText>
+          <LanguagePicker withAutomatic />
+          <ThemedText type="small" themeColor="textSecondary">
+            {t('Automatic follows the language of the phone.')}
+          </ThemedText>
 
           <ThemedView type="backgroundElement" style={styles.card}>
-            <ThemedText type="smallBold">Online</ThemedText>
+            <ThemedText type="smallBold">{t('Online')}</ThemedText>
             <ThemedText type="small">
-              The app works online: questions and answers are read from the knowledge base of your workspace, so
-              the phone needs an internet connection. Every user has an account and is a member of a workspace.
+              {t(
+                'The app works online: questions and answers are read from the knowledge base of your workspace, so the phone needs an internet connection. Every user has an account and is a member of a workspace.'
+              )}
             </ThemedText>
           </ThemedView>
 
           <ThemedText type="smallBold" style={styles.sectionTitle}>
-            Account
+            {t('Account')}
           </ThemedText>
           <ThemedView type="backgroundElement" style={styles.card}>
             {user === undefined ? (
               <ThemedText type="small" themeColor="textSecondary">
-                Loading…
+                {t('Loading…')}
               </ThemedText>
             ) : user === null ? (
               <ThemedText type="small" themeColor="textSecondary">
-                Not logged in. Log in or sign up on the Questions tab.
+                {t('Not logged in. Log in or sign up on the Questions tab.')}
               </ThemedText>
             ) : (
               <>
@@ -61,8 +75,11 @@ export default function SettingsScreen() {
                 </ThemedText>
                 <ThemedText type="small">
                   {workspace
-                    ? `Workspace: ${workspace.name} (${workspace.role === 'owner' ? 'owner' : 'member'})`
-                    : 'Not in a workspace yet. Create one on the Questions tab.'}
+                    ? t('Workspace: {name} ({role})', {
+                        name: workspace.name,
+                        role: t(workspace.role === 'owner' ? 'owner' : 'member'),
+                      })
+                    : t('Not in a workspace yet. Create one on the Questions tab.')}
                 </ThemedText>
               </>
             )}
@@ -70,18 +87,19 @@ export default function SettingsScreen() {
 
           <Pressable onPress={() => Linking.openURL(KNOWLEDGE_WEB_URL)} style={({ pressed }) => pressed && styles.pressed}>
             <ThemedView type="backgroundElement" style={styles.button}>
-              <ThemedText type="smallBold">Manage workspace members on the website</ThemedText>
+              <ThemedText type="smallBold">{t('Manage workspace members on the website')}</ThemedText>
             </ThemedView>
           </Pressable>
           <ThemedText type="small" themeColor="textSecondary">
-            The owner of a workspace adds members by e-mail on the website. A member joins by signing up with that
-            e-mail.
+            {t(
+              'The owner of a workspace adds members by e-mail on the website. A member joins by signing up with that e-mail.'
+            )}
           </ThemedText>
 
           <Pressable
-            onPress={() => Linking.openURL(DELETE_ACCOUNT_URL)}
+            onPress={() => Linking.openURL(lang === 'sr' ? DELETE_ACCOUNT_URL_SR : DELETE_ACCOUNT_URL)}
             style={({ pressed }) => [styles.deleteLink, pressed && styles.pressed]}>
-            <ThemedText type="link">Delete my account</ThemedText>
+            <ThemedText type="link">{t('Delete my account')}</ThemedText>
           </Pressable>
         </ScrollView>
       </SafeAreaView>
