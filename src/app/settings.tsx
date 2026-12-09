@@ -10,6 +10,8 @@ import { getCurrentUser, type QaUser } from '@/lib/qa-api';
 
 /** Website of the knowledge base, where a workspace owner manages its members */
 const KNOWLEDGE_WEB_URL = 'https://claude-flask-react-1.onrender.com';
+/** Google Play requires a way to ask for account deletion from inside the app */
+const DELETE_ACCOUNT_URL = 'https://moler.expo.app/privacy#delete-account';
 
 export default function SettingsScreen() {
   // undefined while loading; null when nobody is logged in (or the server can't be reached)
@@ -75,6 +77,12 @@ export default function SettingsScreen() {
             The owner of a workspace adds members by e-mail on the website. A member joins by signing up with that
             e-mail.
           </ThemedText>
+
+          <Pressable
+            onPress={() => Linking.openURL(DELETE_ACCOUNT_URL)}
+            style={({ pressed }) => [styles.deleteLink, pressed && styles.pressed]}>
+            <ThemedText type="link">Delete my account</ThemedText>
+          </Pressable>
         </ScrollView>
       </SafeAreaView>
     </ThemedView>
@@ -99,6 +107,10 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   sectionTitle: {
+    marginTop: Spacing.three,
+  },
+  deleteLink: {
+    alignSelf: 'flex-start',
     marginTop: Spacing.three,
   },
   card: {

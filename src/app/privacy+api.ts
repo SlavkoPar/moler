@@ -5,7 +5,7 @@
  */
 
 const CONTACT_EMAIL = 'slavko.parezanin@gmail.com';
-const LAST_UPDATED = '2026-10-19';
+const LAST_UPDATED = '2026-12-09';
 
 const html = `<!doctype html>
 <html lang="sr">
@@ -34,33 +34,25 @@ const html = `<!doctype html>
 <h1>moler – Politika privatnosti</h1>
 <p class="muted">Poslednja izmena: ${LAST_UPDATED}</p>
 
-<p>moler je aplikacija za beleženje telefonskih poziva: broj, ime, adresu, vreme, cenu, komentar, glasovnu poruku i njen tekst. Ova politika objašnjava koje podatke aplikacija koristi i gde oni idu.</p>
+<p>moler je aplikacija za pretragu pitanja i odgovora iz baze znanja vašeg radnog prostora. Ova politika objašnjava koje podatke aplikacija koristi i gde oni idu.</p>
 
-<h2>Gde se čuvaju podaci</h2>
-<p>U offline režimu (podrazumevano) svi pozivi, osobe, komentari, transkripti, glasovne poruke i izvozi čuvaju se samo u lokalnoj bazi podataka aplikacije na vašem uređaju. Podaci se šalju na server radi čuvanja samo ako sami uključite online režim (vidi ispod). Aplikacija ne koristi analitiku ni reklame i ne prodaje niti deli podatke sa trećim stranama.</p>
+<h2>Nalog i radni prostor</h2>
+<p>Za korišćenje aplikacije pravite nalog: ime, e-mail adresu i lozinku. Ti podaci se šalju preko HTTPS-a i čuvaju na serveru baze znanja (claude-flask-react-api.onrender.com, hostovan na Render-u). Server može da vam pošalje e-mail za potvrdu adrese ili promenu lozinke. Na telefonu se čuva samo kolačić prijave, da ostanete prijavljeni.</p>
+<p>Svaki nalog pripada jednom radnom prostoru. Vlasnik radnog prostora unosi ime i e-mail članova, a članovi istog radnog prostora vide imena i e-mail adrese jedni drugih.</p>
 
-<h2>Online režim (radni prostor)</h2>
-<p>U Podešavanjima možete izabrati online režim. Tada se svaki sačuvan poziv (broj, ime, adresa, vreme, cena, komentar, detalji poziva, transkript i glasovna poruka) šalje preko HTTPS-a na moler servis (molers.onrender.com) u radni prostor koji ste registrovali, gde ga vide korisnici tog radnog prostora. Poziv ostaje sačuvan i na telefonu. U offline režimu (podrazumevano) ništa se ne šalje.</p>
+<h2>Pitanja i odgovori</h2>
+<p>Tekst koji kucate u polje za pitanje šalje se serveru baze znanja da bi pronašao odgovarajuća pitanja i odgovore. Pitanja i odgovori se čuvaju na tom serveru, ne na telefonu.</p>
 
-<h2>Mikrofon i pretvaranje govora u tekst</h2>
-<p>Mikrofon se koristi samo kada sami pokrenete snimanje glasovne poruke ili diktiranje. Snimak se čuva na telefonu.</p>
-<ul>
-<li>Ako telefon ima servis za prepoznavanje govora (npr. Google), tekst pravi taj servis. Na njega se primenjuju pravila privatnosti proizvođača tog servisa.</li>
-<li>Ako telefon nema takav servis, snimak se posle snimanja šalje preko HTTPS-a na naš server (moler.expo.app, hostovan na Expo/EAS Hosting) i dalje na Google Cloud Speech-to-Text, samo da bi se pretvorio u tekst. Naš server snimak ne čuva; vraća samo prepoznati tekst. Google obrađuje zvuk prema <a href="https://cloud.google.com/speech-to-text/docs/data-logging">pravilima za Cloud Speech-to-Text</a> i, po podrazumevanim podešavanjima, ne čuva ga.</li>
-</ul>
+<h2>Izvoz i uvoz XML fajlova</h2>
+<p>Kartice Exports i Imports rade sa XML fajlovima poziva iz ranijih verzija aplikacije. Izvezeni fajl se čuva u folderu Download/moler na telefonu i ide samo tamo gde ga vi pošaljete. Uvezeni pozivi se čuvaju u lokalnoj bazi na telefonu.</p>
+<p>Za uvoz iz Google Drive foldera, folder delite (samo za čitanje) sa servisnim nalogom aplikacije. Naš server (moler.expo.app) tada preuzima fajlove „moler-calls…“ iz tog foldera i prosleđuje ih vašem telefonu; server ih ne čuva.</p>
 
-<h2>Evidencija poziva</h2>
-<p>Ako dozvolite pristup evidenciji poziva, aplikacija čita samo poslednji poziv, i to tek kada dodirnete „Use last call“, da bi popunila broj, vreme i trajanje. Ti podaci ostaju na telefonu i ne šalju se nikuda.</p>
+<h2>Šta aplikacija ne radi</h2>
+<p>Aplikacija ne koristi mikrofon, evidenciju poziva, lokaciju ni kontakte. Ne koristi analitiku ni reklame i ne prodaje niti deli podatke sa trećim stranama.</p>
 
-<h2>Izvoz u XML</h2>
-<p>Kada izvezete pozive, aplikacija napravi XML fajl, sačuva kopiju u folderu Download/moler na telefonu i otvori deljenje. Fajl ide samo tamo gde ga vi pošaljete ili sačuvate. Glasovne poruke se ne izvoze, samo njihova dužina.</p>
-
-<h2>Uvoz</h2>
-<p>Na kartici Imports možete izabrati folder sa izvezenim fajlovima (npr. od kolega). Aplikacija čita samo fajlove čije ime počinje sa „moler-calls“ iz foldera koji vi izaberete i čuva pozive iz njih u lokalnoj bazi na telefonu, odvojeno od vaših poziva.</p>
-<p>Za uvoz iz Google Drive foldera, folder delite (samo za čitanje) sa servisnim nalogom aplikacije. Naš server (moler.expo.app) tada preuzima fajlove „moler-calls…“ iz tog foldera i prosleđuje ih vašem telefonu; server ih ne čuva. Server može da čita samo foldere koje ste sami podelili sa tim nalogom.</p>
-
-<h2>Brisanje podataka</h2>
-<p>Poziv brišete dugim pritiskom na njega. Sve podatke brišete deinstaliranjem aplikacije ili preko Podešavanja → Aplikacije → moler → Memorija → Obriši podatke. Izvezene XML fajlove iz foldera Download/moler brišete u aplikaciji Datoteke.</p>
+<h2 id="brisanje-naloga">Brisanje naloga i podataka</h2>
+<p>Da obrišete nalog i podatke vezane za njega, pošaljite zahtev sa e-mail adrese naloga na <a href="mailto:${CONTACT_EMAIL}?subject=moler%20-%20brisanje%20naloga">${CONTACT_EMAIL}</a>. Nalog, ime, e-mail adresu i lozinku brišemo u roku od 30 dana. Ako ste vlasnik radnog prostora, briše se i radni prostor sa svojim sadržajem.</p>
+<p>Podatke na telefonu brišete deinstaliranjem aplikacije ili preko Podešavanja → Aplikacije → moler → Memorija → Obriši podatke.</p>
 
 <h2>Deca</h2>
 <p>Aplikacija nije namenjena deci mlađoj od 13 godina.</p>
@@ -75,33 +67,25 @@ const html = `<!doctype html>
 <h1>moler – Privacy policy</h1>
 <p class="muted">Last updated: ${LAST_UPDATED}</p>
 
-<p>moler is an app for logging phone calls: number, name, address, time, price, comment, a voice message and its text. This policy explains which data the app uses and where it goes.</p>
+<p>moler is an app for looking up questions and answers in the knowledge base of your workspace. This policy explains which data the app uses and where it goes.</p>
 
-<h2>Where your data is stored</h2>
-<p>In offline mode (the default) all calls, people, comments, transcripts, voice messages and exports are stored only in the app's local database on your device. Data is sent to a server for storage only if you turn on online mode yourself (see below). The app uses no analytics or ads, and does not sell or share data with third parties.</p>
+<h2>Account and workspace</h2>
+<p>To use the app you create an account: name, e-mail address and password. They are sent over HTTPS and stored on the knowledge-base server (claude-flask-react-api.onrender.com, hosted on Render). The server may send you an e-mail to confirm your address or reset your password. The phone keeps only the login cookie, so you stay logged in.</p>
+<p>Every account belongs to one workspace. The owner of a workspace enters the names and e-mail addresses of its members, and members of the same workspace can see each other's names and e-mail addresses.</p>
 
-<h2>Online mode (workspace)</h2>
-<p>In Settings you can choose online mode. Each saved call (number, name, address, time, price, comment, call details, transcript and voice message) is then sent over HTTPS to the moler service (molers.onrender.com), and, if you entered a workspace you registered, into that workspace, where its users can see it. The call is also kept on the phone. In offline mode (the default) nothing is sent.</p>
+<h2>Questions and answers</h2>
+<p>The text you type in the question field is sent to the knowledge-base server to find matching questions and answers. Questions and answers are stored on that server, not on the phone.</p>
 
-<h2>Microphone and speech-to-text</h2>
-<p>The microphone is used only when you start recording a voice message or dictating. The recording is stored on your phone.</p>
-<ul>
-<li>If your phone has a speech recognition service (e.g. Google), that service produces the text. The privacy terms of that service's provider apply.</li>
-<li>If your phone has no such service, the recording is sent after recording over HTTPS to our server (moler.expo.app, hosted on Expo/EAS Hosting) and on to Google Cloud Speech-to-Text, solely to turn it into text. Our server does not store the recording; it only returns the recognized text. Google processes the audio under the <a href="https://cloud.google.com/speech-to-text/docs/data-logging">Cloud Speech-to-Text terms</a> and, by default, does not retain it.</li>
-</ul>
+<h2>XML export and import</h2>
+<p>The Exports and Imports tabs work with XML call files from earlier versions of the app. An exported file is kept in the Download/moler folder on your phone and goes only where you send it. Imported calls are stored in the local database on your phone.</p>
+<p>To import from a Google Drive folder, you share the folder (view only) with the app's service account. Our server (moler.expo.app) then downloads the "moler-calls…" files from that folder and passes them to your phone; the server does not store them.</p>
 
-<h2>Call log</h2>
-<p>If you allow call log access, the app reads only the most recent call, and only when you tap "Use last call", to fill in its number, time and duration. That data stays on your phone and is not sent anywhere.</p>
+<h2>What the app does not do</h2>
+<p>The app does not use the microphone, call log, location or contacts. It uses no analytics or ads, and does not sell or share data with third parties.</p>
 
-<h2>XML export</h2>
-<p>When you export calls, the app creates an XML file, keeps a copy in the Download/moler folder on your phone and opens the share sheet. The file goes only where you send or save it. Voice messages are not exported, only their length.</p>
-
-<h2>Import</h2>
-<p>On the Imports tab you can choose a folder with exported files (e.g. from colleagues). The app reads only files whose name starts with "moler-calls" from the folder you choose and stores their calls in the local database on your phone, separate from your own calls.</p>
-<p>To import from a Google Drive folder, you share the folder (view only) with the app's service account. Our server (moler.expo.app) then downloads the "moler-calls…" files from that folder and passes them to your phone; the server does not store them. The server can only read folders you have shared with that account yourself.</p>
-
-<h2>Deleting data</h2>
-<p>Delete a call by long-pressing it. Delete all data by uninstalling the app, or via Settings → Apps → moler → Storage → Clear data. Exported XML files in Download/moler are deleted in the Files app.</p>
+<h2 id="delete-account">Deleting your account and data</h2>
+<p>To delete your account and the data tied to it, send a request from the account's e-mail address to <a href="mailto:${CONTACT_EMAIL}?subject=moler%20-%20delete%20my%20account">${CONTACT_EMAIL}</a>. We delete the account, name, e-mail address and password within 30 days. If you own a workspace, the workspace and its content are deleted too.</p>
+<p>Delete the data on your phone by uninstalling the app, or via Settings → Apps → moler → Storage → Clear data.</p>
 
 <h2>Children</h2>
 <p>The app is not directed at children under 13.</p>

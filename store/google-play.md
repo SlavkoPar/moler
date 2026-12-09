@@ -27,61 +27,54 @@ Privacy policy URL: **https://moler.expo.app/privacy**
 
 **Kratak opis** (max 80 znakova):
 
-> Beležite pozive, glasovne poruke i komentare, pa ih izvezite u XML.
+> Brzo pronađite odgovore u bazi znanja svog tima.
 
 **Pun opis** (max 4000 znakova):
 
-> moler je jednostavan dnevnik telefonskih poziva za ljude koji rade sa klijentima – majstore, servisere, prodavce.
+> moler je džepna baza znanja za timove. Ukucajte pitanje i odmah dobijte odgovor koji je vaš tim već zapisao.
 >
-> Posle svakog poziva za nekoliko sekundi zabeležite:
-> • broj, ime i adresu (poznati brojevi se sami popune)
-> • vreme poziva, cenu i komentar
-> • glasovnu poruku – govor se pretvara u tekst (srpski)
-> • detalje iz evidencije poziva jednim dodirom: „Use last call“
+> • Pretraga dok kucate: predlozi pitanja se pojavljuju posle prvih slova
+> • Odgovor sa kratkim naslovom, punim tekstom i linkom ka izvoru
+> • Radni prostor: svaki korisnik ima nalog i pripada radnom prostoru svog tima
+> • Registracija iz aplikacije: napravite novi radni prostor ili se pridružite onom u koji vas je vlasnik dodao
 >
-> Pregled po pozivima ili po osobama: broj poziva, ukupna cena i trajanje razgovora za svakog klijenta.
+> Pitanja, odgovore i članove radnog prostora vlasnik uređuje na veb sajtu baze znanja.
 >
-> Izvoz u XML: jednim dodirom izvezite sve nove pozive i pošaljite fajl mejlom ili sačuvajte na Drive; kopija ostaje i u folderu Download/moler. Izvezeni pozivi se označe, tako da sledeći izvoz sadrži samo nove. Svaki raniji izvoz možete ponovo otvoriti i podeliti.
+> Aplikacija i dalje otvara i uvozi XML fajlove poziva iz ranijih verzija (kartice Exports i Imports).
 >
-> Offline ili online: podrazumevano svi podaci ostaju na vašem telefonu. Za timove, u Podešavanjima uključite online režim i pozivi se šalju i u zajednički radni prostor (registracija na molers.onrender.com).
->
-> Privatnost: bez reklama i analitike. Glasovna poruka se šalje na pretvaranje u tekst samo kada telefon nema sopstveni servis za prepoznavanje govora.
+> Privatnost: bez reklama i analitike. Aplikacija ne koristi mikrofon, evidenciju poziva ni lokaciju.
 
 ## Store listing – English (en-US)
 
 **Short description** (max 80 characters):
 
-> Log calls, voice notes and comments, then export them to XML.
+> Find answers fast in your team's knowledge base.
 
 **Full description** (max 4000 characters):
 
-> moler is a simple phone call log for people who work with clients – tradespeople, service technicians, salespeople.
+> moler is a pocket knowledge base for teams. Type a question and get the answer your team has already written down.
 >
-> After each call, record in a few seconds:
-> • number, name and address (known numbers fill in automatically)
-> • when the call happened, the price and a comment
-> • a voice message – speech is turned into text (Serbian)
-> • call log details with one tap: "Use last call"
+> • Search as you type: matching questions appear after the first letters
+> • Answers with a short title, the full text and a link to the source
+> • Workspaces: every user has an account and belongs to their team's workspace
+> • Sign up in the app: create a new workspace, or join the one its owner added you to
 >
-> View by call or by person: number of calls, total price and talk time for each client.
+> The workspace owner manages questions, answers and members on the knowledge-base website.
 >
-> XML export: export all new calls with one tap and e-mail the file or save it to Drive; a copy is also kept in the Download/moler folder. Exported calls are marked, so the next export contains only new ones. Any earlier export can be opened and shared again.
+> The app still opens and imports XML call files from earlier versions (Exports and Imports tabs).
 >
-> Offline or online: by default all data stays on your phone. For teams, turn on online mode in Settings and calls are also sent to a shared workspace (register at molers.onrender.com).
->
-> Privacy: no ads or analytics. A voice message is sent for transcription only when the phone has no speech recognition service of its own.
+> Privacy: no ads or analytics. The app does not use the microphone, call log or location.
 
 ---
 
 ## Screenshots
 
-Play needs at least 2 phone screenshots (portrait, e.g. 1080×1920 or the phone's native size). Take them on the phone with sample data (not real clients):
+Play needs at least 2 phone screenshots (portrait, e.g. 1080×1920 or the phone's native size). Take them on the phone with a test account (no real e-mail addresses visible). **Replace the old call-log screenshots.**
 
-1. Calls tab – the "Log a call" form filled in
-2. Calls tab – the list with a few calls (Comments and Transcript visible)
-3. People view – calls grouped per person
-4. Exports tab – the list of exports
-5. An export's detail screen
+1. Questions tab – suggestions shown while typing a question
+2. Questions tab – a chosen question with its answer
+3. The sign-up form with the workspace choice
+4. Settings – account and workspace
 
 ---
 
@@ -94,7 +87,14 @@ Play needs at least 2 phone screenshots (portrait, e.g. 1080×1920 or the phone'
 **No**, the app does not contain ads.
 
 ### App access
-**All functionality is available without special access** (no login).
+**All or some functionality is restricted** → add instructions:
+
+- Name: `Test account`
+- Username: the e-mail of a test account you created for Google's reviewers
+- Password: that account's password
+- Any other information: `Log in on the first tab (Questions). The account is a member of a workspace that has sample questions; type "a" to see suggestions.`
+
+Create this account before submitting (sign up in the app, confirm the e-mail) and add a few questions with answers to its workspace on the website. Without a working test account the review is rejected.
 
 ### Content rating (IARC questionnaire)
 - Category: **Utility, Productivity, Communication, or Other**
@@ -117,42 +117,27 @@ Play needs at least 2 phone screenshots (portrait, e.g. 1080×1920 or the phone'
 
 **Is all of the user data collected by your app encrypted in transit?** → **Yes** (HTTPS)
 
-**Do you provide a way for users to request that their data is deleted?** → **Yes**. Offline data is only on the device (uninstall or "Clear data" deletes it); calls uploaded in online mode are deleted in the workspace on molers.onrender.com or on request to slavko.parezanin@gmail.com. Use the privacy policy URL if Play asks for a deletion link.
+**Which of the following methods of account creation does your app support?** → **Username and password**
 
-Online mode (Settings → Online) uploads each saved call to the developer's own server (molers.onrender.com). It is optional and off by default, so every type below is **Optional**. Data sent to your own server counts as **Collected**, not Shared.
+**Delete account URL:** `https://moler.expo.app/privacy#delete-account` (the same link is in the app under Settings → Delete my account)
+
+**Do you provide a way for users to request that some or all of their data is deleted, without deleting the account?** → **No** (optional question)
 
 | Data type | Collected | Shared | Processed ephemerally | Required/optional | Purpose |
 |---|---|---|---|---|---|
-| **Personal info → Name** (caller's name) | Yes | No | No | Optional (online mode) | App functionality |
-| **Personal info → Phone number** (caller's number) | Yes | No | No | Optional (online mode) | App functionality |
-| **Personal info → Address** (caller's address) | Yes | No | No | Optional (online mode) | App functionality |
-| **Calls and SMS → Call logs** (time, type, duration from "Use last call") | Yes | No | No | Optional (online mode) | App functionality |
-| **Audio → Voice or sound recordings** | Yes | Yes (Google Cloud Speech-to-Text, as service provider, for transcription) | No (stored in the workspace in online mode) | Optional | App functionality |
-| **App activity → Other user-generated content** (comments, transcripts, prices) | Yes | No | No | Optional (online mode) | App functionality |
+| **Personal info → Name** | Yes | No | No | Required | Account management, App functionality |
+| **Personal info → Email address** | Yes | No | No | Required | Account management, App functionality |
+| **App activity → In-app search history** (text typed in the Question field) | Yes | No | Yes, if your server does not log searches; otherwise No | Required | App functionality |
 
-Why: Google counts data as "collected" when it leaves the device. In offline mode (the default) nothing above is uploaded except voice recordings sent for transcription on phones without a speech service, which are not stored. In online mode the whole call, including the voice message, is stored in the user's workspace on the molers server.
+Remove the entries from the earlier version: Phone number, Address, Call logs, Voice or sound recordings, Other user-generated content.
 
-> Note: transfers to a **service provider** that processes data on your behalf (Google Cloud Speech-to-Text) may be declared as not "shared". If you prefer the safer answer, keep **Shared: Yes** as in the table.
+Why: the account (name, e-mail, password) is stored on the knowledge-base server. Passwords are not a Data safety data type. Search text is sent to the server to find questions. The app no longer records audio, reads the call log or uploads calls.
 
 ---
 
-## Sensitive permissions → Call log (Permissions Declaration Form)
+## Sensitive permissions → Call log
 
-`READ_CALL_LOG` is restricted. Fill in the declaration (Policy → App content → Sensitive permissions → Call log). Suggested answers:
-
-**Core functionality of the app:**
-
-> moler is a call logging and client-tracking app for small businesses and tradespeople (an enterprise/CRM-style call log). Its core function is recording business calls: who called, when, how long, the price agreed, comments and a voice note, and exporting these records to XML for the business's own bookkeeping or CRM.
-
-**Which permitted use case applies:** choose the closest available option, typically **"Caller ID, spam detection and blocking"** is *not* right – prefer a **CRM / call-logging / enterprise** option if listed; otherwise **"Other"** and explain below.
-
-**Explanation of how the permission is used:**
-
-> When the user taps "Use last call" on the "Log a call" form, the app reads only the single most recent entry of the device call log (number, date, type, duration, geocoded location, number label, country) to pre-fill the form. The app never reads the call log in the background, never reads more than the last entry, and never sends call log data off the device; it is stored only in the app's local database together with the user's own notes.
-
-**Video:** Google usually asks for a short screen recording (≤ 30 s) showing: open the app → tap "Use last call" → permission prompt → form fills in. Record it on the phone with the built-in screen recorder and upload it (e.g. as an unlisted YouTube video).
-
-If Google rejects the declaration: remove the permission from the Play build (a few-minute change in the app) and resubmit; the sideloaded APK can keep the feature.
+From versionCode 9 the app no longer requests `READ_CALL_LOG` or the microphone (both are blocked in `app.json`). If Play Console still shows the Call log declaration, it disappears once no active release contains the permission: deactivate or replace the older bundles in every track.
 
 ---
 
