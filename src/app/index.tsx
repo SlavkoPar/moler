@@ -16,19 +16,39 @@ import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import {
+  createWorkspace,
   getCurrentUser,
   getQuestionAnswers,
   login,
   logout,
   NotLoggedInError,
+  register,
+  resendVerification,
   searchQuestions,
+  VerificationRequiredError,
   type QaAnswer,
   type QaUser,
+  type QaWorkspace,
   type QuestionSuggestion,
 } from '@/lib/qa-api';
 
 /** Wait this long after the last keystroke before searching, so typing doesn't send a request per letter */
 const SEARCH_DELAY_MS = 300;
+/** The server refuses shorter passwords */
+const MIN_PASSWORD_LENGTH = 8;
+
+const WORKSPACE_CHOICES = [
+  {
+    choice: 'create',
+    title: 'Create a new workspace',
+    description: 'You become its owner and can add members on the website.',
+  },
+  {
+    choice: 'invited',
+    title: 'I was added to a workspace',
+    description: 'Sign up with the e-mail the workspace owner entered for you.',
+  },
+] as const;
 
 function errorText(error: unknown) {
   return error instanceof Error ? error.message : String(error);
@@ -81,16 +101,23 @@ export default function QuestionsScreen() {
                 <ThemedView style={styles.userRow}>
                   <ThemedText type="small" themeColor="textSecondary" style={styles.flex}>
                     Logged in as {user.name || user.email}
+                    {user.workspace ? ` · ${user.workspace.name}` : ''}
                   </ThemedText>
                   <Pressable onPress={handleLogout} style={({ pressed }) => pressed && styles.pressed}>
                     <ThemedText type="link">Log out</ThemedText>
                   </Pressable>
                 </ThemedView>
-                <QuestionForm onError={handleError} />
-                {error && (
-                  <ThemedText type="small" style={styles.errorText}>
-                    {error}
-                  </ThemedText>
+                {user.workspace ? (
+                  <>
+                    <QuestionForm onError={handleError} />
+                    {error && (
+                      <ThemedText type="small" style={styles.errorText}>
+                        {error}
+                      </ThemedText>
+                    )}
+                  </>
+                ) : (
+                  <WorkspaceForm onCreated={(workspace) => setUser({ ...user, workspace })} />
                 )}
               </>
             )}
@@ -100,6 +127,10 @@ export default function QuestionsScreen() {
     </ThemedView>
   );
 }
+
+type AuthMode = 'login' | 'signup';
+/** How a new user gets into a workspace: by creating one, or because its owner already added their e-mail */
+type WorkspaceChoice = 'create' | 'invited';
 
 function LoginForm({
   onLoggedIn,
@@ -111,33 +142,98 @@ function LoginForm({
   onError: (message: string | null) => void;
 }) {
   const theme = useTheme();
+  const [mode, setMode] = useState<AuthMode>('login');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [workspaceChoice, setWorkspaceChoice] = useState<WorkspaceChoice>('create');
+  const [workspaceName, setWorkspaceName] = useState('');
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  // The server refused because the e-mail isn't confirmed: offer to send the link again
+  const [canResend, setCanResend] = useState(false);
   const inputStyle = [styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }];
+  const signingUp = mode === 'signup';
 
-  const run = async (action: () => Promise<QaUser>) => {
+  const run = async (action: () => Promise<void>) => {
     setBusy(true);
     onError(null);
+    setNotice(null);
+    setCanResend(false);
     try {
-      onLoggedIn(await action());
+      await action();
     } catch (caught) {
+      if (caught instanceof VerificationRequiredError) setCanResend(true);
       onError(caught instanceof NotLoggedInError ? 'Wrong e-mail or password' : errorText(caught));
     } finally {
       setBusy(false);
     }
   };
 
-  const handleLogin = () => {
+  const switchMode = (next: AuthMode) => {
+    setMode(next);
+    onError(null);
+    setNotice(null);
+    setCanResend(false);
+  };
+
+  const confirmationSent = () => setNotice(`We sent a confirmation link to ${email.trim()}. Open it, then log in here.`);
+
+  const handleSubmit = () => {
     if (!email.trim() || !password) {
       onError('Enter your e-mail and password');
       return;
     }
-    run(() => login(email.trim(), password));
+    if (!signingUp) {
+      run(async () => onLoggedIn(await login(email.trim(), password)));
+      return;
+    }
+    if (!name.trim()) {
+      onError('Enter your name');
+      return;
+    }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      onError(`The password must have at least ${MIN_PASSWORD_LENGTH} characters`);
+      return;
+    }
+    const creating = workspaceChoice === 'create';
+    if (creating && !workspaceName.trim()) {
+      onError('Enter a name for your workspace');
+      return;
+    }
+    run(async () => {
+      const created = await register(name.trim(), email.trim(), password, creating ? workspaceName.trim() : undefined);
+      if (created) {
+        onLoggedIn(created);
+      } else {
+        setMode('login');
+        setPassword('');
+        confirmationSent();
+      }
+    });
   };
+
+  const handleResend = () =>
+    run(async () => {
+      await resendVerification(email.trim());
+      confirmationSent();
+    });
 
   return (
     <ThemedView style={styles.form}>
+      {signingUp && (
+        <>
+          <ThemedText type="smallBold">Name</ThemedText>
+          <TextInput
+            style={inputStyle}
+            value={name}
+            onChangeText={setName}
+            placeholder="Your name"
+            placeholderTextColor={theme.textSecondary}
+            autoComplete="name"
+          />
+        </>
+      )}
       <ThemedText type="smallBold">E-mail</ThemedText>
       <TextInput
         style={inputStyle}
@@ -155,15 +251,121 @@ function LoginForm({
         style={inputStyle}
         value={password}
         onChangeText={setPassword}
-        placeholder="Password"
+        placeholder={signingUp ? `At least ${MIN_PASSWORD_LENGTH} characters` : 'Password'}
         placeholderTextColor={theme.textSecondary}
         secureTextEntry
-        autoComplete="password"
-        onSubmitEditing={handleLogin}
+        autoComplete={signingUp ? 'new-password' : 'password'}
+        onSubmitEditing={signingUp ? undefined : handleSubmit}
       />
-      <Pressable onPress={handleLogin} disabled={busy} style={({ pressed }) => pressed && styles.pressed}>
+      {signingUp && (
+        <>
+          <ThemedText type="smallBold" style={styles.answerLabel}>
+            Workspace
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Every account belongs to a workspace.
+          </ThemedText>
+          {WORKSPACE_CHOICES.map((option) => {
+            const selected = workspaceChoice === option.choice;
+            return (
+              <Pressable
+                key={option.choice}
+                onPress={() => setWorkspaceChoice(option.choice)}
+                role="radio"
+                aria-checked={selected}
+                style={({ pressed }) => pressed && styles.pressed}>
+                <ThemedView type={selected ? 'backgroundSelected' : 'backgroundElement'} style={styles.choice}>
+                  <ThemedText type="smallBold">
+                    {selected ? '◉' : '○'} {option.title}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor={selected ? 'text' : 'textSecondary'}>
+                    {option.description}
+                  </ThemedText>
+                </ThemedView>
+              </Pressable>
+            );
+          })}
+          {workspaceChoice === 'create' && (
+            <TextInput
+              style={inputStyle}
+              value={workspaceName}
+              onChangeText={setWorkspaceName}
+              placeholder="Workspace name"
+              placeholderTextColor={theme.textSecondary}
+              autoCorrect={false}
+            />
+          )}
+        </>
+      )}
+      <Pressable onPress={handleSubmit} disabled={busy} style={({ pressed }) => pressed && styles.pressed}>
         <ThemedView type="backgroundSelected" style={styles.button}>
-          <ThemedText type="smallBold">{busy ? 'Logging in…' : 'Log in'}</ThemedText>
+          <ThemedText type="smallBold">
+            {signingUp ? (busy ? 'Creating account…' : 'Create account') : busy ? 'Logging in…' : 'Log in'}
+          </ThemedText>
+        </ThemedView>
+      </Pressable>
+      {notice && <ThemedText type="small">{notice}</ThemedText>}
+      {error && (
+        <ThemedText type="small" style={styles.errorText}>
+          {error}
+        </ThemedText>
+      )}
+      {canResend && (
+        <Pressable onPress={handleResend} disabled={busy} style={({ pressed }) => pressed && styles.pressed}>
+          <ThemedText type="link">Send the confirmation link again</ThemedText>
+        </Pressable>
+      )}
+      <Pressable
+        onPress={() => switchMode(signingUp ? 'login' : 'signup')}
+        style={({ pressed }) => [styles.switchMode, pressed && styles.pressed]}>
+        <ThemedText type="link">{signingUp ? 'I already have an account' : 'First time here? Sign up'}</ThemedText>
+      </Pressable>
+    </ThemedView>
+  );
+}
+
+/** Shown to a logged-in user who is in no workspace: they have to create one before using the app */
+function WorkspaceForm({ onCreated }: { onCreated: (workspace: QaWorkspace) => void }) {
+  const theme = useTheme();
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleCreate = async () => {
+    if (!name.trim()) {
+      setError('Enter a name for your workspace');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      onCreated(await createWorkspace(name.trim()));
+    } catch (caught) {
+      setError(errorText(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <ThemedView style={styles.form}>
+      <ThemedText>
+        You are not in a workspace yet. Create one here, or ask the owner of a workspace to add your e-mail as a member
+        and then log in again.
+      </ThemedText>
+      <ThemedText type="smallBold">Workspace name</ThemedText>
+      <TextInput
+        style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+        value={name}
+        onChangeText={setName}
+        placeholder="Workspace name"
+        placeholderTextColor={theme.textSecondary}
+        autoCorrect={false}
+        onSubmitEditing={handleCreate}
+      />
+      <Pressable onPress={handleCreate} disabled={busy} style={({ pressed }) => pressed && styles.pressed}>
+        <ThemedView type="backgroundSelected" style={styles.button}>
+          <ThemedText type="smallBold">{busy ? 'Creating…' : 'Create a workspace'}</ThemedText>
         </ThemedView>
       </Pressable>
       {error && (
@@ -364,6 +566,15 @@ const styles = StyleSheet.create({
   },
   answer: {
     gap: Spacing.one,
+  },
+  choice: {
+    padding: Spacing.three,
+    borderRadius: Spacing.three,
+    gap: Spacing.one,
+  },
+  switchMode: {
+    alignSelf: 'center',
+    paddingVertical: Spacing.two,
   },
   button: {
     alignItems: 'center',

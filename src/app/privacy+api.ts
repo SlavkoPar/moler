@@ -81,7 +81,7 @@ const html = `<!doctype html>
 <p>In offline mode (the default) all calls, people, comments, transcripts, voice messages and exports are stored only in the app's local database on your device. Data is sent to a server for storage only if you turn on online mode yourself (see below). The app uses no analytics or ads, and does not sell or share data with third parties.</p>
 
 <h2>Online mode (workspace)</h2>
-<p>In Settings you can choose online mode. Each saved call (number, name, address, time, price, comment, call details, transcript and voice message) is then sent over HTTPS to the moler service (molers.onrender.com), into the workspace you registered, where the users of that workspace can see it. The call is also kept on the phone. In offline mode (the default) nothing is sent.</p>
+<p>In Settings you can choose online mode. Each saved call (number, name, address, time, price, comment, call details, transcript and voice message) is then sent over HTTPS to the moler service (molers.onrender.com), and, if you entered a workspace you registered, into that workspace, where its users can see it. The call is also kept on the phone. In offline mode (the default) nothing is sent.</p>
 
 <h2>Microphone and speech-to-text</h2>
 <p>The microphone is used only when you start recording a voice message or dictating. The recording is stored on your phone.</p>

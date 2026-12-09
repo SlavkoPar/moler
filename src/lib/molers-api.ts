@@ -10,7 +10,7 @@ import { toPlayableUri } from '@/lib/voice-file';
 /** API key of the moler Web API, built into the app from .env.local / EAS environment variables */
 const API_KEY = process.env.EXPO_PUBLIC_MOLERS_API_KEY ?? '';
 
-/** What online mode needs to send calls; the workspace comes from Settings */
+/** What online mode needs to send calls; the optional workspace comes from Settings */
 export type MolersAccount = { workspace: string; apiKey: string };
 
 export async function getMolersAccount(db: SQLiteDatabase): Promise<MolersAccount> {
@@ -39,10 +39,10 @@ export async function uploadCall(db: SQLiteDatabase, callId: number, account: Mo
   let error: string | null = null;
   try {
     if (!account.apiKey) throw new Error('This app build has no API key for the moler Web API');
-    if (!account.workspace) throw new Error('Enter the workspace in Settings');
 
     const form = new FormData();
     const fields: Record<string, string | number | boolean | null> = {
+      // Optional: without it the server stores the call without a workspace (empty values are skipped below)
       workSpace: account.workspace,
       phone: call.phone,
       calledAt: call.calledAt,

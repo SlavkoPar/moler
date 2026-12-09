@@ -4,7 +4,9 @@
  */
 export const QA_API_URL = 'https://claude-flask-react-api.onrender.com';
 
-export type QaUser = { id: number; email: string; name: string };
+/** The workspace a user belongs to, as its owner or as a member the owner added */
+export type QaWorkspace = { id: number; name: string; role: 'owner' | 'member' };
+export type QaUser = { id: number; email: string; name: string; workspace?: QaWorkspace | null };
 export type QuestionSuggestion = { id: number; text: string };
 /** An answer assigned to a question */
 export type QaAnswer = { id: number; short_desc: string; description?: string | null; link?: string | null };
@@ -17,15 +19,31 @@ export class NotLoggedInError extends Error {
   }
 }
 
+/** The account exists, but its e-mail address has not been confirmed yet */
+export class VerificationRequiredError extends Error {
+  constructor(message?: string) {
+    super(message ?? 'Confirm your e-mail address first');
+    this.name = 'VerificationRequiredError';
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${QA_API_URL}${path}`, {
     ...init,
     credentials: 'include',
     headers: init.body ? { 'Content-Type': 'application/json', ...init.headers } : init.headers,
   });
-  const body = (await response.json().catch(() => ({}))) as T & { error?: string };
-  if (response.status === 401) throw new NotLoggedInError();
-  if (!response.ok) throw new Error(body.error ?? `The server returned HTTP ${response.status}`);
+  const body = (await response.json().catch(() => ({}))) as T & {
+    error?: string;
+    detail?: string;
+    verification_required?: boolean;
+  };
+  if (!response.ok && body.verification_required) throw new VerificationRequiredError(body.error);
+  if (response.status === 401 && path !== '/api/auth/register') throw new NotLoggedInError();
+  if (!response.ok) {
+    const message = body.error ?? `The server returned HTTP ${response.status}`;
+    throw new Error(body.detail ? `${message}: ${body.detail}` : message);
+  }
   return body;
 }
 
@@ -46,6 +64,43 @@ export async function login(email: string, password: string): Promise<QaUser> {
       body: JSON.stringify({ email, password }),
     })
   ).user;
+}
+
+/**
+ * Creates an account. With a workspace name the user also becomes the owner of that new workspace;
+ * without one, the server puts the user in the workspace whose owner added this e-mail as a member.
+ * Returns null when the server first wants the e-mail confirmed (it sent a link), else the logged-in user.
+ */
+export async function register(
+  name: string,
+  email: string,
+  password: string,
+  workspaceName?: string
+): Promise<QaUser | null> {
+  const result = await request<{ user?: QaUser; verification_required?: boolean }>('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({
+      name,
+      email,
+      password,
+      lang: 'en',
+      ...(workspaceName ? { workspace_name: workspaceName, members: [] } : {}),
+    }),
+  });
+  return result.verification_required ? null : (result.user ?? null);
+}
+
+export async function resendVerification(email: string) {
+  await request('/api/auth/resend-verification', { method: 'POST', body: JSON.stringify({ email, lang: 'en' }) });
+}
+
+/** Creates a workspace owned by the logged-in user, who must not be in one yet */
+export async function createWorkspace(name: string): Promise<QaWorkspace> {
+  const { workspace } = await request<{ workspace: QaWorkspace }>('/api/workspace', {
+    method: 'POST',
+    body: JSON.stringify({ lang: 'en', name, members: [] }),
+  });
+  return { id: workspace.id, name: workspace.name, role: workspace.role };
 }
 
 export async function logout() {
