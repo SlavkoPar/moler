@@ -9,11 +9,7 @@
     "scheme": "moler",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
-      "infoPlist": {
-        "NSSpeechRecognitionUsageDescription": "Allow $(PRODUCT_NAME) to turn your voice messages into text.",
-        "NSMicrophoneUsageDescription": "Allow $(PRODUCT_NAME) to record voice messages for your calls."
-      }
+      "icon": "./assets/expo.icon"
     },
     "android": {
       "adaptiveIcon": {
@@ -27,11 +23,6 @@
       "blockedPermissions": [
         "android.permission.READ_CALL_LOG",
         "android.permission.RECORD_AUDIO"
-      ],
-      "permissions": [
-        "android.permission.MODIFY_AUDIO_SETTINGS",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ]
     },
     "web": {
@@ -58,23 +49,6 @@
       ],
       "expo-sqlite",
       "@react-native-community/datetimepicker",
-      [
-        "expo-audio",
-        {
-          "microphonePermission": "Allow $(PRODUCT_NAME) to record voice messages for your calls.",
-          "recordAudioAndroid": false
-        }
-      ],
-      [
-        "expo-speech-recognition",
-        {
-          "microphonePermission": "Allow $(PRODUCT_NAME) to record voice messages for your calls.",
-          "speechRecognitionPermission": "Allow $(PRODUCT_NAME) to turn your voice messages into text.",
-          "androidSpeechServicePackages": [
-            "com.google.android.googlequicksearchbox"
-          ]
-        }
-      ],
       "expo-asset",
       "expo-sharing",
       "expo-localization"
