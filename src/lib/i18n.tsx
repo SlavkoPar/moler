@@ -65,6 +65,10 @@ const SR: Record<string, string> = {
     "Pošalji ponovo link za potvrdu",
   "I already have an account":
     "Već imam nalog",
+  "Demo account": "Demo nalog",
+  "A shared account for trying the app. On the Questions tab, \"Continue as Demo User\" logs in with it.":
+    "Zajednički nalog za isprobavanje aplikacije. Na kartici Pitanja, „Nastavi kao demo korisnik“ prijavljuje vas sa njim.",
+  "Continue as Demo User": "Nastavi kao demo korisnik",
   "First time here? Sign up":
     "Prvi put ste ovde? Registrujte se",
   "Wrong e-mail or password":
@@ -87,8 +91,6 @@ const SR: Record<string, string> = {
     "Napravi radni prostor",
   "Question":
     "Pitanje",
-  "Start typing a question":
-    "Počnite da kucate pitanje",
   "No matching questions.":
     "Nema odgovarajućih pitanja.",
   "Answer":
@@ -227,6 +229,10 @@ const ES: Record<string, string> = {
     "Enviar de nuevo el enlace de confirmación",
   "I already have an account":
     "Ya tengo una cuenta",
+  "Demo account": "Cuenta de demostración",
+  "A shared account for trying the app. On the Questions tab, \"Continue as Demo User\" logs in with it.":
+    "Una cuenta compartida para probar la aplicación. En la pestaña Preguntas, «Continuar como usuario de demostración» inicia sesión con ella.",
+  "Continue as Demo User": "Continuar como usuario de demostración",
   "First time here? Sign up":
     "¿Primera vez aquí? Regístrese",
   "Wrong e-mail or password":
@@ -249,8 +255,6 @@ const ES: Record<string, string> = {
     "Crear un espacio de trabajo",
   "Question":
     "Pregunta",
-  "Start typing a question":
-    "Empiece a escribir una pregunta",
   "No matching questions.":
     "No hay preguntas coincidentes.",
   "Answer":

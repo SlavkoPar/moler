@@ -82,6 +82,20 @@ export async function login(email: string, password: string): Promise<QaUser> {
   ).user;
 }
 
+/** The server's shared demo account, for trying the app without signing in */
+export const DEMO_EMAIL = 'demo@my.com';
+/** Public on purpose: the demo account is shared, and Settings shows it */
+export const DEMO_PASSWORD = 'demo123';
+
+export function isDemoUser(user: QaUser) {
+  return user.email === DEMO_EMAIL;
+}
+
+/** Logs in as the demo user; the server needs no password for it */
+export async function demoLogin(): Promise<QaUser> {
+  return (await request<{ user: QaUser }>('/api/auth/demo-login', { method: 'POST' })).user;
+}
+
 /**
  * Creates an account. With a workspace name the user also becomes the owner of that new workspace;
  * without one, the server puts the user in the workspace whose owner added this e-mail as a member.

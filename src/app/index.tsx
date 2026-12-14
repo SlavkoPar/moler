@@ -21,6 +21,10 @@ import {
   createWorkspace,
   getCurrentUser,
   getQuestionAnswers,
+  DEMO_EMAIL,
+  DEMO_PASSWORD,
+  demoLogin,
+  isDemoUser,
   login,
   logout,
   NotLoggedInError,
@@ -110,7 +114,7 @@ export default function QuestionsScreen() {
                     <ThemedText type="link">{t('Log out')}</ThemedText>
                   </Pressable>
                 </ThemedView>
-                {user.workspace ? (
+                {user.workspace || isDemoUser(user) ? (
                   <>
                     <QuestionForm onError={handleError} />
                     {error && (
@@ -148,8 +152,9 @@ function LoginForm({
   const { t } = useI18n();
   const [mode, setMode] = useState<AuthMode>('login');
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  // The login form starts with the demo account filled in, so one tap on Log in is enough
+  const [email, setEmail] = useState(DEMO_EMAIL);
+  const [password, setPassword] = useState(DEMO_PASSWORD);
   const [workspaceChoice, setWorkspaceChoice] = useState<WorkspaceChoice>('create');
   const [workspaceName, setWorkspaceName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -176,6 +181,11 @@ function LoginForm({
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
+    // Signing up as the demo account makes no sense: don't carry its details into that form
+    if (next === 'signup' && email === DEMO_EMAIL) {
+      setEmail('');
+      setPassword('');
+    }
     onError(null);
     setNotice(null);
     setCanResend(false);
@@ -325,6 +335,12 @@ function LoginForm({
         style={({ pressed }) => [styles.switchMode, pressed && styles.pressed]}>
         <ThemedText type="link">{t(signingUp ? 'I already have an account' : 'First time here? Sign up')}</ThemedText>
       </Pressable>
+      <Pressable
+        onPress={() => run(async () => onLoggedIn(await demoLogin()))}
+        disabled={busy}
+        style={({ pressed }) => pressed && styles.pressed}>
+        <ThemedText type="link">{t('Continue as Demo User')}</ThemedText>
+      </Pressable>
     </ThemedView>
   );
 }
@@ -462,7 +478,7 @@ function QuestionForm({ onError }: { onError: (error: unknown) => void }) {
         style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
         value={query}
         onChangeText={handleQueryChange}
-        placeholder={t('Start typing a question')}
+        placeholder="Prskanje jabuka"
         placeholderTextColor={theme.textSecondary}
         autoCorrect={false}
       />

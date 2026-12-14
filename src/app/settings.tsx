@@ -8,7 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useI18n } from '@/lib/i18n';
-import { getCurrentUser, type QaUser } from '@/lib/qa-api';
+import { DEMO_EMAIL, DEMO_PASSWORD, getCurrentUser, type QaUser } from '@/lib/qa-api';
 
 /** Website of the knowledge base, where a workspace owner manages its members */
 const KNOWLEDGE_WEB_URL = 'https://claude-flask-react-1.onrender.com';
@@ -83,6 +83,21 @@ export default function SettingsScreen() {
                 </ThemedText>
               </>
             )}
+          </ThemedView>
+
+          <ThemedText type="smallBold" style={styles.sectionTitle}>
+            {t('Demo account')}
+          </ThemedText>
+          <ThemedView type="backgroundElement" style={styles.card}>
+            <ThemedText type="small" selectable>
+              {t('E-mail')}: {DEMO_EMAIL}
+            </ThemedText>
+            <ThemedText type="small" selectable>
+              {t('Password')}: {DEMO_PASSWORD}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {t('A shared account for trying the app. On the Questions tab, "Continue as Demo User" logs in with it.')}
+            </ThemedText>
           </ThemedView>
 
           <Pressable onPress={() => Linking.openURL(KNOWLEDGE_WEB_URL)} style={({ pressed }) => pressed && styles.pressed}>
